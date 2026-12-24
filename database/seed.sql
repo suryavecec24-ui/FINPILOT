@@ -1,0 +1,6 @@
+-- Optional demo seed reference.
+-- Recommended path: set SEED_DEMO=true in backend/.env and run npm run db:init.
+-- The initializer safely creates the demo user, bcrypt password hash, primary account,
+-- and two sample transactions only when the demo records do not already exist.
+-- Demo login: demo@example.com / DemoPass123!
+-- Do not use this demo account or password in a public deployment.
