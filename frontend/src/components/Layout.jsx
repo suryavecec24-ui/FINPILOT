@@ -24,7 +24,6 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
-import { API_ORIGIN } from '../services/api';
 
 const links = [
   ['Overview', '/', LayoutDashboard],
@@ -46,10 +45,6 @@ export default function Layout() {
     links.find(x => x[1] === loc.pathname)?.[0] || 'Profile';
 
   const initial = user?.name?.[0]?.toUpperCase() || 'U';
-
-  const profileImage = user?.profile_picture
-    ? `${API_ORIGIN}${user.profile_picture}`
-    : null;
 
   return (
     <div className="shell">
@@ -119,9 +114,7 @@ export default function Layout() {
 
           <div className="side-user">
             <div className="avatar">
-              {profileImage ? (
-                <img src={profileImage} alt="Profile" />
-              ) : initial}
+              {initial}
             </div>
 
             <div className="user-details">
@@ -163,9 +156,7 @@ export default function Layout() {
             </div>
 
             <NavLink to="/profile" className="top-avatar">
-              {profileImage ? (
-                <img src={profileImage} alt="Profile" />
-              ) : initial}
+              {initial}
             </NavLink>
 
           </div>
