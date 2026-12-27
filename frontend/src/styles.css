@@ -5507,3 +5507,65 @@ textarea,
   border-radius: 50% !important;
   margin: 0 !important;
 }
+
+/* Profile picture action buttons */
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.profile-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.profile-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.choose-button {
+  color: #20C997;
+  background: #102D32;
+  border-color: #20C997;
+}
+
+.choose-button:hover {
+  background: #16443F;
+  transform: translateY(-2px);
+}
+
+.upload-button {
+  color: #FFFFFF;
+  background: linear-gradient(110deg, #F04468, #20C997);
+}
+
+.upload-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px rgba(32, 201, 151, 0.2);
+}
+
+.remove-button {
+  color: #F04468;
+  background: #301B2A;
+  border-color: #F04468;
+}
+
+.remove-button:hover:not(:disabled) {
+  background: #482033;
+  transform: translateY(-2px);
+}

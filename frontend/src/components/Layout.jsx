@@ -24,6 +24,7 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
+import { API_ORIGIN } from '../services/api';
 
 const links = [
   ['Overview', '/', LayoutDashboard],
@@ -39,6 +40,7 @@ const links = [
 export default function Layout() {
   const { user, logout } = useAuth();
   const loc = useLocation();
+
   const [menuOpen, setMenuOpen] = useState(false);
 
   const title =
@@ -46,12 +48,17 @@ export default function Layout() {
 
   const initial = user?.name?.[0]?.toUpperCase() || 'U';
 
+  const profileImage = user?.profile_picture
+    ? `${API_ORIGIN}${user.profile_picture}`
+    : null;
+
   return (
     <div className="shell">
 
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
 
         <div className="brand">
+
           <div className="brand-icon">
             <Sparkles size={23} />
           </div>
@@ -64,9 +71,11 @@ export default function Layout() {
           <button
             className="mobile-close"
             onClick={() => setMenuOpen(false)}
+            type="button"
           >
             <X size={20} />
           </button>
+
         </div>
 
         <div className="workspace-label">
@@ -75,6 +84,7 @@ export default function Layout() {
         </div>
 
         <nav className="sidebar-nav">
+
           {links.map(([name, path, Icon]) => (
             <NavLink
               end={path === '/'}
@@ -86,10 +96,16 @@ export default function Layout() {
               }
             >
               <Icon size={19} strokeWidth={1.8} />
+
               <span>{name}</span>
-              <ChevronRight className="nav-arrow" size={15} />
+
+              <ChevronRight
+                className="nav-arrow"
+                size={15}
+              />
             </NavLink>
           ))}
+
         </nav>
 
         <div className="sidebar-bottom">
@@ -107,14 +123,26 @@ export default function Layout() {
             <span>My Profile</span>
           </NavLink>
 
-          <button className="logout" onClick={logout}>
+          <button
+            className="logout"
+            onClick={logout}
+            type="button"
+          >
             <LogOut size={19} />
             <span>Sign out</span>
           </button>
 
           <div className="side-user">
+
             <div className="avatar">
-              {initial}
+              {profileImage ? (
+                <img
+                  src={profileImage}
+                  alt="Profile"
+                />
+              ) : (
+                initial
+              )}
             </div>
 
             <div className="user-details">
@@ -123,9 +151,11 @@ export default function Layout() {
             </div>
 
             <span className="user-status"></span>
+
           </div>
 
         </div>
+
       </aside>
 
       <main className="main">
@@ -133,9 +163,11 @@ export default function Layout() {
         <header className="topbar">
 
           <div className="topbar-left">
+
             <button
               className="mobile-menu"
               onClick={() => setMenuOpen(true)}
+              type="button"
             >
               <Menu size={22} />
             </button>
@@ -144,8 +176,10 @@ export default function Layout() {
               <div className="eyebrow">
                 FINANCIAL CONTROL CENTER
               </div>
+
               <h1>{title}</h1>
             </div>
+
           </div>
 
           <div className="top-right">
@@ -155,11 +189,22 @@ export default function Layout() {
               <span>System Online</span>
             </div>
 
-            <NavLink to="/profile" className="top-avatar">
-              {initial}
+            <NavLink
+              to="/profile"
+              className="top-avatar"
+            >
+              {profileImage ? (
+                <img
+                  src={profileImage}
+                  alt="Profile"
+                />
+              ) : (
+                initial
+              )}
             </NavLink>
 
           </div>
+
         </header>
 
         <div className="content">
