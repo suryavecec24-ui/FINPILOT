@@ -1,34 +1,7 @@
 
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import fs from 'fs/promises';
-import path from 'path';
 import { pool } from '../config/db.js';
-
-const uploadDirectory = path.join(
-  process.cwd(),
-  'uploads',
-  'profiles'
-);
-
-async function removeProfileFile(profilePicture) {
-  if (!profilePicture) return;
-
-  const filename = path.basename(profilePicture);
-
-  if (
-    !profilePicture.startsWith('/uploads/profiles/') ||
-    !filename
-  ) {
-    return;
-  }
-
-  try {
-    await fs.unlink(path.join(uploadDirectory, filename));
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-}
 
 export async function register(req, res) {
   const { name, email, password } = req.body;
@@ -58,8 +31,7 @@ export async function register(req, res) {
       user: {
         id: result.insertId,
         name: name.trim(),
-        email: email.toLowerCase().trim(),
-        profile_picture: null
+        email: email.toLowerCase().trim()
       }
     });
   } catch (error) {
@@ -83,7 +55,7 @@ export async function login(req, res) {
   }
 
   const [rows] = await pool.query(
-    'SELECT id,name,email,password_hash,profile_picture FROM users WHERE email=?',
+    'SELECT id,name,email,password_hash FROM users WHERE email=?',
     [email.toLowerCase().trim()]
   );
 
@@ -109,15 +81,14 @@ export async function login(req, res) {
     user: {
       id: user.id,
       name: user.name,
-      email: user.email,
-      profile_picture: user.profile_picture
+      email: user.email
     }
   });
 }
 
 export async function me(req, res) {
   const [rows] = await pool.query(
-    'SELECT id,name,email,created_at,profile_picture FROM users WHERE id=?',
+    'SELECT id,name,email,created_at FROM users WHERE id=?',
     [req.user.id]
   );
 
@@ -145,85 +116,12 @@ export async function updateProfile(req, res) {
   );
 
   const [rows] = await pool.query(
-    'SELECT id,name,email,profile_picture FROM users WHERE id=?',
+    'SELECT id,name,email FROM users WHERE id=?',
     [req.user.id]
   );
 
   res.json({
     message: 'Profile updated',
     user: rows[0]
-  });
-}
-
-export async function uploadProfilePicture(req, res) {
-  if (!req.file) {
-    return res.status(400).json({
-      message: 'Please select a profile picture.'
-    });
-  }
-
-  const [rows] = await pool.query(
-    'SELECT profile_picture FROM users WHERE id=?',
-    [req.user.id]
-  );
-
-  if (!rows.length) {
-    await fs.unlink(req.file.path);
-
-    return res.status(404).json({
-      message: 'User not found.'
-    });
-  }
-
-  const newPicture = `/uploads/profiles/${req.file.filename}`;
-  const oldPicture = rows[0].profile_picture;
-
-  await pool.query(
-    'UPDATE users SET profile_picture=? WHERE id=?',
-    [newPicture, req.user.id]
-  );
-
-  await removeProfileFile(oldPicture);
-
-  const [updatedRows] = await pool.query(
-    'SELECT id,name,email,profile_picture FROM users WHERE id=?',
-    [req.user.id]
-  );
-
-  res.json({
-    message: 'Profile picture uploaded successfully.',
-    user: updatedRows[0]
-  });
-}
-
-export async function deleteProfilePicture(req, res) {
-  const [rows] = await pool.query(
-    'SELECT profile_picture FROM users WHERE id=?',
-    [req.user.id]
-  );
-
-  if (!rows.length) {
-    return res.status(404).json({
-      message: 'User not found.'
-    });
-  }
-
-  const oldPicture = rows[0].profile_picture;
-
-  await pool.query(
-    'UPDATE users SET profile_picture=NULL WHERE id=?',
-    [req.user.id]
-  );
-
-  await removeProfileFile(oldPicture);
-
-  const [updatedRows] = await pool.query(
-    'SELECT id,name,email,profile_picture FROM users WHERE id=?',
-    [req.user.id]
-  );
-
-  res.json({
-    message: 'Profile picture removed successfully.',
-    user: updatedRows[0]
   });
 }
